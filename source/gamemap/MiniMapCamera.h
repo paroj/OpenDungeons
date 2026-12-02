@@ -52,6 +52,9 @@ public:
     virtual void postRenderTargetUpdate(const Ogre::RenderTargetEvent& rte) override;
 
 private:
+    //! \brief Used to give the texture of each minimap its own name
+    static uint32_t mTextureUniqueNumber;
+
     CEGUI::Window* mMiniMapWindow;
 
     GameMap& mGameMap;
