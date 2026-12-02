@@ -32,7 +32,6 @@
 #endif
 
 #if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
-#include <CoreFoundation/CoreFoundation.h>
 #include <pwd.h> // getpwuid()
 #endif
 
@@ -98,28 +97,6 @@ ResourceManager::ResourceManager(boost::program_options::variables_map& options)
 
 void ResourceManager::setupDataPath(boost::program_options::variables_map& options)
 {
-#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
-    //TODO - Test osx support
-    char applePath[1024];
-    CFBundleRef mainBundle = CFBundleGetMainBundle();
-    assert(mainBundle);
-
-    CFURLRef mainBundleURL = CFBundleCopyBundleURL(mainBundle);
-    assert(mainBundleURL);
-
-    CFStringRef cfStringRef = CFURLCopyFileSystemPath( mainBundleURL, kCFURLPOSIXPathStyle);
-    assert(cfStringRef);
-
-    CFStringGetCString(cfStringRef, applePath, 1024, kCFStringEncodingASCII);
-
-    CFRelease(mainBundleURL);
-    CFRelease(cfStringRef);
-
-    mMacBundlePath = std::string(applePath + "/");
-
-    mGameDataPath = mMacBundlePath + "Contents/Resources/";
-#else // Windows and linux
-
     std::string path;
 #ifdef OD_DATA_PATH
     path = std::string(OD_DATA_PATH);
@@ -178,8 +155,6 @@ void ResourceManager::setupDataPath(boost::program_options::variables_map& optio
 #endif
         mPluginsPath = pluginsCfg;
     }
-
-#endif // Windows and Linux
 
     std::cout << PLUGINSCFG << " path is: " << mPluginsPath << std::endl;
 
@@ -503,19 +478,8 @@ void ResourceManager::setupOgreResources(uint16_t shaderLanguageVersion)
 #endif // OGRE_VERSION < 0x10A00
             OD_LOG_INF("Resource in section: " + secName + " Type: " + typeName
                        + " Path: " + archName);
-#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
-            // OS X does not set the working directory relative to the app,
-            // In order to make things portable on OS X we need to provide
-            // the loading with it's own bundle path location.
-            // Unlike windows you can not rely on the curent working directory
-            // for locating your configuration files and resources.
-
-            Ogre::ResourceGroupManager::getSingleton().addResourceLocation(
-                    Ogre::String(std::string(mMacBundlePath) + archName), typeName, secName, false);
-#else
             Ogre::ResourceGroupManager::getSingleton().addResourceLocation(
                     archName, typeName, secName, false);
-#endif
         }
     }
 

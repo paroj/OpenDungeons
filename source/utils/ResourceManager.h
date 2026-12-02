@@ -168,9 +168,6 @@ private:
     //! \example "C:/opendungeons" on windows
     std::string mGameDataPath;
 
-    //! \brief Specific mac bundle path
-    std::string mMacBundlePath;
-
     //! \brief The user custom data path
     //! \example "~/.local/share/opendungeons" on linux
     //! \example %APPDATA% "%USERPROFILE%\Application Data\opendungeons" on windows
