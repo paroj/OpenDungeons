@@ -134,7 +134,7 @@ namespace Helper
     std::string toString(uint32_t d);
     std::string toString(int64_t d);
     std::string toString(uint64_t d);
-    #if defined(__OpenBSD__) && defined(__LP64__)
+    #if (defined(__OpenBSD__) || defined(__APPLE__)) && defined(__LP64__)
     std::string toString(size_t d);
     #endif
     std::string toString(const Ogre::Vector3& v);
