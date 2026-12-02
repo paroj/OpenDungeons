@@ -53,6 +53,8 @@ static const Ogre::Real CAM_HEIGHT = NB_TILES_DISPLAYED_IN_MINIMAP * 0.5f / Ogre
 static const Ogre::uint TEXTURE_SIZE = 512;
 static const Ogre::Real MIN_TIME_REFRESH_SECS = 0.5;
 
+uint32_t MiniMapCamera::mTextureUniqueNumber = 0;
+
 MiniMapCamera::MiniMapCamera(CEGUI::Window* miniMapWindow) :
     mMiniMapWindow(miniMapWindow),
     mGameMap(*ODFrameListener::getSingleton().getClientGameMap()),
@@ -64,8 +66,10 @@ MiniMapCamera::MiniMapCamera(CEGUI::Window* miniMapWindow) :
     mMapX(mGameMap.getMapSizeX()),
     mMapY(mGameMap.getMapSizeY()),
     mElapsedTime(MIN_TIME_REFRESH_SECS),
+    // CEGUI may release the texture of the previous game after this one is created.
+    // As Ogre destroys render targets by name, the name must not be reused.
     mMiniMapOgreTexture(Ogre::TextureManager::getSingletonPtr()->createManual(
-            "miniMapOgreTexture",
+            "miniMapOgreTexture" + Helper::toString(++mTextureUniqueNumber),
             Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
             Ogre::TEX_TYPE_2D,
             TEXTURE_SIZE, TEXTURE_SIZE, 0, Ogre::PF_R8G8B8,
@@ -121,7 +125,8 @@ MiniMapCamera::~MiniMapCamera()
     rt->removeAllListeners();
     Ogre::SceneManager* sceneManager = RenderManager::getSingleton().getSceneManager();
     sceneManager->destroyCamera(mMiniMapCam);
-    Ogre::TextureManager::getSingletonPtr()->remove("miniMapOgreTexture");
+    sceneManager->destroySceneNode(mMiniMapCamNode);
+    Ogre::TextureManager::getSingletonPtr()->remove(mMiniMapOgreTexture);
     CEGUI::ImageManager::getSingletonPtr()->destroy("MiniMapImageset");
     CEGUI::System::getSingletonPtr()->getRenderer()->destroyTexture("miniMapTextureGui");
 }
